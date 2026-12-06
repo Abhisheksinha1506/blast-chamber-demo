@@ -1,0 +1,7 @@
+path	bytes	sha256[:16]
+documents/BC/BACKDROP/ELIMHELP.PCX	300953	f4a74950fd847d84
+documents/BC/BACKDROP/FREEHELP.PCX	303383	9b3ace8db28941a7
+documents/BC/BACKDROP/SOLOHELP.PCX	295550	addc768177823eb5
+documents/BC/HELP.TXT	25463	6ab37b1ef02cff8e
+documents/old-games.nfo	1620	cc2283945241a42a
+source-code/BC/MSSDRVR.LST	20434	e2ba3baf5fc5026b

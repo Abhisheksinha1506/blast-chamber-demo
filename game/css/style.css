@@ -1,0 +1,81 @@
+/* Blast Chamber — style.css
+ * Palette from the original help screens: ink #000301, rust #311c04/#5a3410,
+ * verdigris #75967d/#a9c7ae. Bold serif, riveted-metal mood.
+ */
+:root {
+  --ink: #000301; --rust: #311c04; --rust2: #5a3410;
+  --verd: #75967d; --verd2: #a9c7ae; --glow: #8fe3d0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); }
+body {
+  display: grid; place-items: center;
+  font: 17px/1.45 Georgia, "Times New Roman", serif;
+  color: var(--verd);
+}
+#stage { position: relative; width: min(100vw, calc(100vh * 1.6)); aspect-ratio: 16/10; }
+#game { width: 100%; height: 100%; display: block; image-rendering: auto; }
+
+/* ---------- overlay screens ---------- */
+.screen {
+  position: absolute; inset: 0; display: none;
+  background: rgba(0, 3, 1, 0.88);
+  overflow: auto;
+}
+.screen.show { display: grid; place-items: center; padding: 1.2rem; }
+.panel {
+  width: min(680px, 100%);
+  display: grid; gap: 0.55rem; justify-items: stretch;
+  background: linear-gradient(180deg, rgba(49,28,4,0.85), rgba(0,3,1,0.9));
+  border: 2px solid var(--rust2);
+  box-shadow: 0 0 0 4px rgba(0,3,1,0.6), 0 12px 40px rgba(0,0,0,0.6), inset 0 0 60px rgba(49,28,4,0.5);
+  padding: 1.6rem 1.8rem;
+}
+.panel h1 {
+  margin: 0 0 0.4rem; font-size: clamp(30px, 5vw, 52px); font-weight: 700;
+  color: var(--verd2); letter-spacing: 0.04em;
+  text-shadow: 0 0 18px rgba(143,227,208,0.35);
+}
+.panel h2 { color: var(--verd2); font-size: 1.15rem; margin: 0.9rem 0 0.2rem; }
+.tag { margin: 0 0 0.6rem; max-width: 56ch; color: var(--verd); }
+.dim { color: rgba(117,150,125,0.65); font-size: 0.85rem; }
+.result { color: var(--glow); font-size: 2rem; margin: 0.4rem 0; }
+
+.mbtn {
+  font: inherit; font-weight: 700; text-align: left; cursor: pointer;
+  color: var(--verd2); background: var(--rust);
+  border: 2px solid var(--rust2); padding: 0.6rem 1rem;
+}
+.mbtn small { display: block; font-weight: 400; color: var(--verd); }
+.mbtn:hover, .mbtn:focus-visible { border-color: var(--verd); outline: 0; }
+.mbtn.small { opacity: 0.85; font-size: 0.9rem; }
+.mbtn:disabled { opacity: 0.4; cursor: default; }
+
+/* stage grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.55rem; }
+.stage { font: inherit; text-align: left; cursor: pointer; color: var(--verd2);
+  background: var(--rust); border: 2px solid var(--rust2); padding: 0.7rem 0.9rem; }
+.stage b { display: block; }
+.stage small { display: block; color: var(--verd); }
+.stage .best { color: var(--glow); }
+.stage:hover:not(:disabled), .stage:focus-visible { border-color: var(--verd); outline: 0; }
+.stage.locked { opacity: 0.45; cursor: default; }
+
+/* match config + settings rows */
+.cfg { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.cfg label, .vol, .chk { display: grid; gap: 0.25rem; color: var(--verd); }
+.cfg select, .vol input[type=range] { accent-color: var(--verd); }
+.chk { display: flex; align-items: center; gap: 0.5rem; }
+.scroll { max-height: 60vh; overflow: auto; padding-right: 0.4rem; }
+.scroll h2:first-child { margin-top: 0; }
+
+.bind { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.3rem 0; border-bottom: 1px solid rgba(117,150,125,0.15); }
+.bind button {
+  font: inherit; min-width: 9rem; text-align: center; cursor: pointer;
+  color: var(--verd2); background: var(--rust2); border: 1px solid var(--verd);
+  padding: 0.3rem 0.6rem;
+}
+.bind button.capturing { border-color: var(--glow); color: var(--glow); }
+
+.dbgbtns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }

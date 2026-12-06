@@ -1,0 +1,15 @@
+{
+  "name": "blast-chamber-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test suites for Blast Chamber (headless sim tests + Playwright e2e)",
+  "scripts": {
+    "test": "node headless.mjs && node e2e.mjs",
+    "test:headless": "node headless.mjs",
+    "test:e2e": "node e2e.mjs"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.61.1"
+  }
+}

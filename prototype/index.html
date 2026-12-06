@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blast Chamber prototype</title>
+<style>
+:root{--ink:#000301;--rust:#311c04;--rust2:#5a3410;--verd:#75967d;--verd2:#a9c7ae}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--verd);font:17px/1.4 Georgia,"Times New Roman",serif}
+body{display:grid;place-items:center}
+#wrap{position:relative;width:min(100vw,calc(100vh*1.6));aspect-ratio:16/10}
+canvas{width:100%;height:100%;display:block}
+#menu{position:absolute;inset:0;display:grid;align-content:center;justify-content:center;gap:.6rem;background:rgba(0,3,1,.9);padding:1.5rem}
+h1{margin:0;font-size:clamp(30px,5.5vw,56px);color:var(--verd2)}
+p{margin:0;max-width:48ch}
+button{font:inherit;font-weight:700;color:var(--verd2);background:var(--rust);border:2px solid var(--rust2);padding:.55rem .9rem;text-align:left;cursor:pointer}
+button small{display:block;font-weight:400;color:var(--verd)}
+button:hover,button:focus-visible{border-color:var(--verd);outline:0}
+</style></head><body>
+<div id="wrap"><canvas id="c" width="960" height="600"></canvas>
+<div id="menu">
+ <h1>Blast Chamber</h1>
+ <p>A timebomb is strapped to you. Grab the crystal, rotate the chamber by pushing the flashing arrows, and score in a colored goal.</p>
+ <button data-m="solo">Solo Survivor<small>Put the crystal in your goal before your clock runs out.</small></button>
+ <button data-m="elim">Eliminator<small>Your goal adds time, theirs removes it. Last one standing wins.</small></button>
+ <button data-m="ffa">Free-For-All<small>You respawn after blowing up. Fewest deaths in 3 minutes wins.</small></button>
+ <button id="two">Second human: off<small>Player 1: A D W. Player 2: arrow keys. Otherwise bots fill the seats.</small></button>
+</div></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),menu=document.getElementById('menu');
+const W=960,H=600,S=520,CX=480,CY=300,PI2=Math.PI/2;
+const COL=['#d2553a','#e0a82e','#3fa7a0','#9a74d6'];
+// Tunables: every value here is an assumption, not recovered data (see docs/CONTEXT.md).
+const T={start:30,bonus:8,penalty:8,ffaStart:20,ffaLen:180,grav:1500,move:1500,maxv:260,jump:620,r:15,cr:10,rotCool:1.2,rotTime:.45,stun:.6,noPick:.8,respawn:1.5};
+const L=[{x:100,y:S-95,w:110,h:14},{x:S-210,y:S-95,w:110,h:14}]; // low ledges, about 95 px above a wall so a jump clears them
+const G=[{x:S/2-45,y:S-12,w:90,h:12},{x:S/2-45,y:0,w:90,h:12},{x:0,y:S/2-45,w:12,h:90},{x:S-12,y:S/2-45,w:12,h:90}];
+// Arrow pads sit at both ends of every wall. Only pads on the walls that are currently left/right on screen are live;
+// pushing the left one tips the chamber counter-clockwise, the right one clockwise.
+const A=[];for(const[x,y,w,h]of[[0,20,12,60],[0,S-80,12,60],[S-12,20,12,60],[S-12,S-80,12,60],[20,0,60,12],[S-80,0,60,12],[20,S-12,60,12],[S-80,S-12,60,12]])A.push({x,y,w,h});
+const TH=[0,Math.PI,-PI2,PI2]; // chamber angle at which goal k's wall is the floor
+function padSide(a){const dx=a.x+a.w/2-S/2,dy=a.y+a.h/2-S/2,c=Math.cos(ang),s=Math.sin(ang),sx=dx*c-dy*s,sy=dx*s+dy*c;return{sx,sy,on:Math.abs(sx)>Math.abs(sy)}}
+function turnsFor(k){let n=Math.round((TH[k]-angT)/PI2)%4;return n<0?n+4:n}
+const SP=[[S/2,S-40],[S/2,40],[45,S/2],[S-45,S/2]];
+const keys=new Set();let sg=0,two=false,mode='',P=[],cr,ang=0,angT=0,rotCool=0,clock=0,over='',fx=[],last=0,running=false;
+
+function reset(m){mode=m;sg=m==='solo'?Math.floor(Math.random()*4):0;ang=angT=0;rotCool=0;over='';fx=[];
+ const n=m==='solo'?1:4;P=[];
+ for(let i=0;i<n;i++)P.push({i,x:SP[i][0],y:SP[i][1],vx:0,vy:0,t:m==='ffa'?T.ffaStart:T.start,alive:true,deaths:0,stun:0,noPick:0,tkl:0,respawn:0,human:i===0||(two&&i===1),ctrl:i,ax:0,jump:false,ground:false,lx:0,ly:0,lt:0,arrow:0});
+ clock=m==='ffa'?T.ffaLen:0;spawnCrystal();running=true;menu.style.display='none'}
+function spawnCrystal(){cr={x:S/2,y:S/2-40,vx:(Math.random()-.5)*160,vy:-120,carrier:null,noGrab:.6,ground:false}}
+
+function contact(e,nx,ny,pen,b){e.x+=nx*pen;e.y+=ny*pen;const vn=e.vx*nx+e.vy*ny;
+ if(vn<0){const k=1+b;e.vx-=k*vn*nx;e.vy-=k*vn*ny}
+ if(-(nx*Math.sin(ang)+ny*Math.cos(ang))>.7)e.ground=true}
+function integrate(e,r,b,dt){e.ground=false;e.x+=e.vx*dt;e.y+=e.vy*dt;
+ if(e.x<r)contact(e,1,0,r-e.x,b);if(e.x>S-r)contact(e,-1,0,e.x-(S-r),b);
+ if(e.y<r)contact(e,0,1,r-e.y,b);if(e.y>S-r)contact(e,0,-1,e.y-(S-r),b);
+ for(const l of L){const px=Math.max(l.x,Math.min(e.x,l.x+l.w)),py=Math.max(l.y,Math.min(e.y,l.y+l.h));
+  let dx=e.x-px,dy=e.y-py,d=Math.hypot(dx,dy);
+  if(d<r){if(d<1e-6){dx=0;dy=-1;d=0}else{dx/=d;dy/=d}contact(e,dx,dy,r-d,b)}}}
+const hit=(e,r,o)=>Math.hypot(e.x-Math.max(o.x,Math.min(e.x,o.x+o.w)),e.y-Math.max(o.y,Math.min(e.y,o.y+o.h)))<r;
+
+function pickGoal(p){if(p.t<14)return P[p.i];
+ const o=P.filter(q=>q!==p&&q.alive).sort((a,b)=>a.t-b.t)[0];return o||p}
+function think(p,dt){let tx,ty;const s=Math.sin(ang),c=Math.cos(ang);
+ p.lt+=dt;if(p.lt>.25){const moved=Math.hypot(p.x-p.lx,p.y-p.ly);p.stuckT=moved<5?(p.stuckT||0)+p.lt:0;p.lx=p.x;p.ly=p.y;p.lt=0;
+  if(p.stuckT>1.2)p.stuckT=1.2}
+ if(cr.carrier===p){const k=mode==='solo'?sg:pickGoal(p).i,n=turnsFor(k);
+  if(n){const d=n===3?-1:1,pad=A.map(a=>({a,s:padSide(a)})).filter(o=>o.s.on&&Math.sign(o.s.sx)===d).sort((u,v)=>v.s.sy-u.s.sy)[0].a;tx=pad.x+pad.w/2;ty=pad.y+pad.h/2}
+  else{const g=G[k];tx=g.x+g.w/2;ty=g.y+g.h/2}}
+ else if(!cr.carrier){tx=cr.x;ty=cr.y}else{tx=cr.carrier.x;ty=cr.carrier.y}
+ const dx=tx-p.x,dy=ty-p.y,along=dx*c-dy*s,up=-(dx*s+dy*c);
+ p.ax=Math.abs(along)>10?Math.sign(along):0;p.jump=p.ground&&(up>40&&Math.abs(along)<140||(p.stuckT||0)>.4)}
+function readKeys(p){const k=c=>keys.has(c);
+ if(p.ctrl===0&&!two){p.ax=(k('KeyD')||k('ArrowRight')?1:0)-(k('KeyA')||k('ArrowLeft')?1:0);p.jump=k('KeyW')||k('ArrowUp')||k('Space')}
+ else if(p.ctrl===0){p.ax=(k('KeyD')?1:0)-(k('KeyA')?1:0);p.jump=k('KeyW')}
+ else{p.ax=(k('ArrowRight')?1:0)-(k('ArrowLeft')?1:0);p.jump=k('ArrowUp')}}
+
+function boom(p){fx.push({x:p.x,y:p.y,t:0,c:COL[p.i]});if(cr.carrier===p)cr.carrier=null;p.alive=false;p.deaths++;
+ if(mode==='solo')return finish('Boom. The chamber wins.');
+ if(mode==='ffa')p.respawn=T.respawn;
+ else{const live=P.filter(q=>q.alive);if(live.length<=1)finish(live[0]?`Player ${live[0].i+1} is the last one standing.`:'Everyone blew up.')}}
+function finish(msg){over=msg;running=false}
+function score(p,k){const g=P[k];
+ if(mode==='solo')return finish(`Escaped with ${p.t.toFixed(1)} seconds left.`);
+ if(k===p.i)p.t+=T.bonus;else{g.t-=T.penalty;if(g.t<=0&&g.alive)boom(g)}
+ cr.carrier=null;spawnCrystal()}
+
+function update(dt){
+ const sa=Math.sign(angT-ang);if(sa){const st=PI2/T.rotTime*dt;ang=Math.abs(angT-ang)<st?angT:ang+sa*st}
+ rotCool=Math.max(0,rotCool-dt);
+ const gx=Math.sin(ang),gy=Math.cos(ang),rx=Math.cos(ang),ry=-Math.sin(ang);
+ for(const p of P){
+  if(!p.alive){if(mode==='ffa'&&(p.respawn-=dt)<=0){Object.assign(p,{alive:true,t:T.ffaStart,x:SP[p.i][0],y:SP[p.i][1],vx:0,vy:0,stun:0})}continue}
+  p.stun=Math.max(0,p.stun-dt);p.noPick=Math.max(0,p.noPick-dt);p.tkl=Math.max(0,p.tkl-dt);
+  if(p.human)readKeys(p);else think(p,dt);
+  const ax=p.stun>0?0:p.ax;
+  p.vx+=(gx*T.grav+rx*ax*T.move)*dt;p.vy+=(gy*T.grav+ry*ax*T.move)*dt;
+  let vr=p.vx*rx+p.vy*ry;if(!ax)vr*=Math.pow(.002,dt);vr=Math.max(-T.maxv,Math.min(T.maxv,vr));
+  const vg=p.vx*gx+p.vy*gy;p.vx=rx*vr+gx*vg;p.vy=ry*vr+gy*vg;
+  if(p.jump&&p.ground&&p.stun<=0){p.vx-=gx*(T.jump+vg);p.vy-=gy*(T.jump+vg);p.ground=false}
+  integrate(p,T.r,0,dt);
+  if(rotCool<=0&&Math.abs(angT-ang)<.01)for(const a of A){const s=padSide(a);if(s.on&&hit(p,T.r,a)){angT+=Math.sign(s.sx)*PI2;rotCool=T.rotCool;break}}
+  p.t-=dt;if(p.t<=0&&p.alive)boom(p)}
+ if(!running)return;
+ if(cr.carrier){const c=cr.carrier;cr.x=c.x-gx*(T.r+T.cr+2);cr.y=c.y-gy*(T.r+T.cr+2);cr.vx=cr.vy=0}
+ else{cr.noGrab=Math.max(0,cr.noGrab-dt);cr.vx+=gx*T.grav*dt;cr.vy+=gy*T.grav*dt;integrate(cr,T.cr,.5,dt)}
+ for(const p of P){if(!p.alive||p.stun>0)continue;
+  if(!cr.carrier&&cr.noGrab<=0&&p.noPick<=0&&Math.hypot(p.x-cr.x,p.y-cr.y)<T.r+T.cr)cr.carrier=p;
+  else if(cr.carrier&&cr.carrier!==p&&p.tkl<=0&&Math.hypot(p.x-cr.carrier.x,p.y-cr.carrier.y)<T.r*2){
+   const o=cr.carrier;o.stun=T.stun;o.noPick=T.noPick;p.tkl=.5;cr.carrier=p}}
+ const c=cr.carrier;
+ if(c)for(let k=0,K=mode==='solo'?4:P.length;k<K;k++)if((mode==='solo'?k===sg:P[k].alive||mode==='ffa')&&hit(c,T.r,G[k])){score(c,k);break}
+ if(mode==='ffa'&&running){clock-=dt;if(clock<=0){const m=Math.min(...P.map(p=>p.deaths)),w=P.filter(p=>p.deaths===m);
+  finish(w.length>1?'Time. Draw on deaths.':`Time. Player ${w[0].i+1} wins with ${m} deaths.`)}}
+ for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<.6)}
+
+function draw(){
+ ctx.fillStyle='#000301';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(CX,CY);ctx.rotate(ang);ctx.translate(-S/2,-S/2);
+ ctx.fillStyle='#311c04';ctx.fillRect(0,0,S,S);
+ ctx.fillStyle='#5a3410';for(const l of L)ctx.fillRect(l.x,l.y,l.w,l.h);
+ ctx.lineWidth=6;ctx.strokeStyle='#75967d';ctx.strokeRect(0,0,S,S);
+ const fl=Math.floor(performance.now()/250)%2;
+ for(const a of A){const s=padSide(a);ctx.fillStyle=!s.on||rotCool>0?'#3b4a3c':fl?'#a9c7ae':'#75967d';ctx.fillRect(a.x,a.y,a.w,a.h);
+  if(s.on){ctx.save();ctx.translate(a.x+a.w/2,a.y+a.h/2);ctx.rotate(-ang);ctx.fillStyle='#a9c7ae';ctx.font='bold 22px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.sx>0?'\u21BB':'\u21BA',-Math.sign(s.sx)*24,0);ctx.restore()}}
+ G.forEach((g,k)=>{if(mode==='solo'?k!==sg:(k>=P.length||(mode==='elim'&&!P[k].alive)))return;ctx.fillStyle=COL[mode==='solo'?0:k];ctx.fillRect(g.x,g.y,g.w,g.h)});
+ for(const f of fx){ctx.strokeStyle=f.c;ctx.globalAlpha=1-f.t/.6;ctx.lineWidth=6;ctx.beginPath();ctx.arc(f.x,f.y,10+f.t*220,0,7);ctx.stroke();ctx.globalAlpha=1}
+ ctx.save();ctx.translate(cr.x,cr.y);ctx.rotate(-ang);ctx.shadowColor='#8fe3d0';ctx.shadowBlur=14;ctx.fillStyle='#bff5e8';
+ ctx.beginPath();ctx.moveTo(0,-T.cr-3);ctx.lineTo(T.cr,0);ctx.lineTo(0,T.cr+3);ctx.lineTo(-T.cr,0);ctx.fill();ctx.restore();
+ for(const p of P){if(!p.alive)continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-ang);
+  ctx.globalAlpha=p.stun>0?.5:1;ctx.fillStyle=COL[p.i];ctx.strokeStyle='#000301';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,T.r,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle=p.t<8?'#ff7a2b':'#000301';ctx.fillRect(-6,-3,12,9);
+  ctx.fillStyle='#a9c7ae';ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillText(Math.max(0,p.t).toFixed(1),0,-T.r-8);ctx.restore()}
+ ctx.restore();
+ ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ P.forEach((p,i)=>{const y=50+i*62;ctx.fillStyle=COL[i];ctx.fillRect(24,y-22,10,40);
+  ctx.fillStyle='#a9c7ae';ctx.font='bold 20px Georgia';ctx.fillText(`Player ${i+1}${p.human?'':' (bot)'}`,44,y-4);
+  ctx.fillStyle='#75967d';ctx.font='16px Georgia';ctx.fillText(p.alive?`${p.t.toFixed(1)} s`:'blown up',44,y+16);
+  if(mode==='ffa')ctx.fillText(`deaths ${p.deaths}`,130,y+16)});
+ ctx.fillStyle='#75967d';ctx.font='16px Georgia';ctx.textAlign='right';
+ const lab={solo:'Solo Survivor',elim:'Eliminator',ffa:'Free-For-All'}[mode]||'';
+ ctx.fillText(lab,W-24,50);if(mode==='ffa')ctx.fillText(`${Math.max(0,clock).toFixed(0)} s left`,W-24,74);
+ ctx.fillText('Esc: menu',W-24,H-24);
+ if(over){ctx.fillStyle='rgba(0,3,1,.78)';ctx.fillRect(0,H/2-70,W,140);ctx.textAlign='center';ctx.fillStyle='#a9c7ae';ctx.font='bold 34px Georgia';ctx.fillText(over,W/2,H/2-5);ctx.font='18px Georgia';ctx.fillStyle='#75967d';ctx.fillText('Enter: play again   Esc: menu',W/2,H/2+36)}}
+
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(running)update(dt);if(mode)draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ if(e.code==='Escape'){running=false;menu.style.display='grid'}
+ if(e.code==='Enter'&&over&&mode)reset(mode)});
+addEventListener('keyup',e=>keys.delete(e.code));
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='two'){two=!two;b.firstChild.nodeValue='Second human: '+(two?'on':'off')}else reset(b.dataset.m)});
+requestAnimationFrame(loop);
+</script></body></html>
