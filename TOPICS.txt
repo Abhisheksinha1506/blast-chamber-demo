@@ -4,6 +4,5 @@ browser-game
 canvas
 dos
 retro
-fan-game
 html5-canvas
 javascript

@@ -4,7 +4,7 @@
 
 A bomb is strapped to you. Rotate the chamber, grab the crystal and score before the timer ends. Solo campaign and bots.
 
-> Unofficial, non-commercial fan project inspired by an older game. It is not affiliated with or endorsed by that game's creators or rights holders.
+> Inspired by an older game. It is not affiliated with or endorsed by that game's creators or rights holders.
 
 **Play it:** https://ticking-crystal-arena.vercel.app
 
