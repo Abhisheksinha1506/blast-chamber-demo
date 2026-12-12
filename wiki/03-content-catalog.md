@@ -18,11 +18,6 @@
 - Gravis MultiPort supported for two-player.
 - Retail console versions: up to 4 players + Multitap.
 
-## Engine hints [G — unconfirmed]
-
-Generated docs cite `.TIM/.DIG/.DTA/.VRM` data and `DOS4GW.EXE`;
-treat as plausible-but-unverified since files are absent.
-
 ## Palette [V: help screens]
 
 Ink `#000301`, rust `#311c04`, verdigris `#75967d` — riveted

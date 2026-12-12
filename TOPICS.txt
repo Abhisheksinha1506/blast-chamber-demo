@@ -1,1 +1,9 @@
-arena-game,fan-remake,browser-game,dos,retro,activision,canvas,1997
+1997
+arena-game
+browser-game
+canvas
+dos
+retro
+fan-game
+html5-canvas
+javascript

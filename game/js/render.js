@@ -1,4 +1,4 @@
-/* Blast Chamber — render.js
+/* Ticking Crystal Arena — render.js
  * Canvas renderer + particle effects. DOM-free except the canvas context
  * passed in. Reads BC.sim state; never mutates it.
  */

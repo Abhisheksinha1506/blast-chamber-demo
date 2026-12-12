@@ -1,4 +1,4 @@
-/* Blast Chamber — sim.js
+/* Ticking Crystal Arena — sim.js
  * Pure game simulation. No DOM, no canvas, no timers — update(dt) only.
  * Runs in the browser (main.js drives it) and headless (tests drive it).
  *

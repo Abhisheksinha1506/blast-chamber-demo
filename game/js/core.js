@@ -1,4 +1,4 @@
-/* Blast Chamber — core.js
+/* Ticking Crystal Arena — core.js
  * Namespace, utilities, tunables, palette, persistence.
  * Loaded first; every other file attaches to window.BC.
  * Plain scripts (no modules) so the game runs from file:// with zero build.
@@ -91,7 +91,7 @@ window.BC = window.BC || {};
   };
 
   BC.store = {
-    key: 'blastchamber.v1',
+    key: 'tickingcrystalarena.v1',
     data: null,
     load() {
       try { this.data = JSON.parse(localStorage.getItem(this.key)) || {}; }

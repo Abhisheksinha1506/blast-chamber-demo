@@ -1,4 +1,4 @@
-# TODO — Blast Chamber
+# TODO — Ticking Crystal Arena
 
 - [ ] Extract/decode real .TIM/.DIG assets if a full game copy surfaces.
 - [ ] FMV/movie playback homage (original had FMV per MSSDRVR hints).

@@ -1,4 +1,4 @@
-/* Blast Chamber — input.js
+/* Ticking Crystal Arena — input.js
  * Rebindable keyboard bindings + gamepad polling.
  * Human player slots read {ax:-1..1, jump:bool} each frame via read(slot).
  */

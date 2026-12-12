@@ -1,4 +1,4 @@
-/* Blast Chamber — Playwright e2e tests.
+/* Ticking Crystal Arena — Playwright e2e tests.
  * Serves game/ over http://127.0.0.1, drives the real UI, asserts zero
  * console/page errors and correct mode flows. Run: node tests/e2e.mjs
  */
@@ -45,7 +45,7 @@ const state = () => page.evaluate(() => window.BC.debugAPI.state());
 const evl = fn => page.evaluate(fn);
 
 /* 1. title + navigation */
-test('title screen renders', await page.locator('h1').first().textContent() === 'Blast Chamber');
+test('title screen renders', await page.locator('h1').first().textContent() === 'Ticking Crystal Arena');
 await page.click('button:has-text("How to Play")');
 await page.waitForSelector('text=The situation');
 await page.click('button:has-text("Back")');
@@ -56,7 +56,7 @@ evl(() => {
   const inp = document.querySelector('[data-vol="music"]');
   inp.value = '0.3'; inp.dispatchEvent(new Event('input', { bubbles: true }));
 });
-const vol = await evl(() => JSON.parse(localStorage.getItem('blastchamber.v1')).settings.audio.music);
+const vol = await evl(() => JSON.parse(localStorage.getItem('tickingcrystalarena.v1')).settings.audio.music);
 test('volume slider persists', Math.abs(vol - 0.3) < 0.01, `got ${vol}`);
 evl(() => { // restore
   const inp = document.querySelector('[data-vol="music"]');

@@ -1,4 +1,4 @@
-/* Blast Chamber — main.js
+/* Ticking Crystal Arena — main.js
  * Boot, screen state machine, main loop, event -> audio/fx routing,
  * human input injection, pause/hit-stop/shake.
  */

@@ -1,4 +1,4 @@
-/* Blast Chamber — modes.js
+/* Ticking Crystal Arena — modes.js
  * Stage layouts, goal/spike geometry, match configuration.
  * DOM-free. Layouts are chamber-space (S x S, origin top-left of the square).
  */
@@ -51,7 +51,7 @@ window.BC = window.BC || {};
       ledges: [[S / 2 - 60, 90, 120, 14], [S / 2 - 60, S - 104, 120, 14],
                [S / 2 - 7, S / 2 - 7, 14, 120]],
       spikes: [[0, S / 2 - 40, 12, 80]] },
-    { name: 'Blast Chamber', goalWall: 1, bots: 3, par: 42, time: 40,
+    { name: 'Ticking Crystal Arena', goalWall: 1, bots: 3, par: 42, time: 40,
       ledges: [[S / 2 - 55, 110, 110, 14], [S / 2 - 55, S - 124, 110, 14],
                [40, S / 2 - 60, 110, 14], [S - 150, S / 2 - 60, 110, 14]],
       spikes: [[0, 60, 12, 90], [S - 12, S - 150, 12, 90],

@@ -1,1 +1,1 @@
-Fan rebuild of the Activision DOS arena game — timebomb, rotating chamber, crystal, colored goals; 3 modes, 6-stage solo campaign, bots, synthesized audio.
+A bomb is strapped to you. Rotate the chamber, grab the crystal and score before the timer ends. Solo campaign and bots.

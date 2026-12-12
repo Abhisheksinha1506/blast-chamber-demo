@@ -1,4 +1,4 @@
-/* Blast Chamber — headless simulation tests (Node, no browser).
+/* Ticking Crystal Arena — headless simulation tests (Node, no browser).
  * Loads the DOM-free game files and drives BC.sim directly.
  * Run: node tests/headless.mjs
  */

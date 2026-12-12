@@ -1,4 +1,4 @@
-/* Blast Chamber — audio.js
+/* Ticking Crystal Arena — audio.js
  * Synthesized Web Audio: SFX + adaptive music. No audio assets.
  * Must be resumed() from a user gesture before sound plays.
  */

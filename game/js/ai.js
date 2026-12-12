@@ -1,4 +1,4 @@
-/* Blast Chamber — ai.js
+/* Ticking Crystal Arena — ai.js
  * Bot controller. think(p, dt) writes p.input {ax, jump}.
  * Bots path greedily: seek crystal/carrier, or when carrying, rotate the
  * chamber toward the chosen goal then walk into it. Difficulty scales

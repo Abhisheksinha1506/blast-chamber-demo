@@ -1,4 +1,4 @@
-/* Blast Chamber — ui.js
+/* Ticking Crystal Arena — ui.js
  * DOM overlay screens: title, stage select, match config, how-to-play,
  * settings (audio, bindings, gamepad, debug), pause, game over.
  * Canvas only renders gameplay + HUD; menus are DOM for accessibility.
@@ -43,7 +43,7 @@ window.BC = window.BC || {};
       case 'nextstage': cb.onNextStage && cb.onNextStage(); break;
       case 'rebind':    ui.startRebind(btn, arg); break;
       case 'dbgToggle': ui.toggleDebug(); break;
-      case 'resetSave': if (confirm('Erase all Blast Chamber save data?')) { localStorage.removeItem(BC.store.key); location.reload(); } break;
+      case 'resetSave': if (confirm('Erase all Ticking Crystal Arena save data?')) { localStorage.removeItem(BC.store.key); location.reload(); } break;
     }
   };
 
@@ -58,7 +58,7 @@ window.BC = window.BC || {};
   };
   ui.hide = function () { ui.el.className = 'screen'; ui.el.innerHTML = ''; ui.screen = 'none'; };
 
-  function head(html) { return `<div class="panel"><h1>Blast Chamber</h1>${html}</div>`; }
+  function head(html) { return `<div class="panel"><h1>Ticking Crystal Arena</h1>${html}</div>`; }
   function btn(act, arg, label, sub) {
     return `<button class="mbtn" data-act="${act}" ${arg != null ? `data-arg="${arg}"` : ''}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
   }

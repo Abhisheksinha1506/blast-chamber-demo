@@ -1,6 +1,6 @@
 # Game Design
 
-## Documented contract (help screens)
+## contract (help screens)
 
 Timebomb + rotating chamber + crystal + colored goals +
 three modes. Everything else is undescribed.

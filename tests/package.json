@@ -1,8 +1,8 @@
 {
-  "name": "blast-chamber-tests",
+  "name": "ticking crystal arena-tests",
   "version": "1.0.0",
   "private": true,
-  "description": "Test suites for Blast Chamber (headless sim tests + Playwright e2e)",
+  "description": "Test suites for Ticking Crystal Arena (headless sim tests + Playwright e2e)",
   "scripts": {
     "test": "node headless.mjs && node e2e.mjs",
     "test:headless": "node headless.mjs",

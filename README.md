@@ -1,21 +1,12 @@
-# Blast Chamber
+# Ticking Crystal Arena
 
 ![Concept art: Bomb-strapped runners fight over a glowing crystal inside a rotating steel chamber.](docs/concept-art.svg)
 
-[![CI](https://github.com/Abhisheksinha1506/BlastChambers/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhisheksinha1506/BlastChambers/actions/workflows/ci.yml)
+A bomb is strapped to you. Rotate the chamber, grab the crystal and score before the timer ends. Solo campaign and bots.
 
-**A timebomb is strapped to your body.** Grab the glowing crystal, rotate the riveted chamber by pushing the flashing arrow pads, and score in a colored goal before the clock runs out — against bots or friends on one keyboard.
+> Unofficial, non-commercial fan project inspired by an older game. It is not affiliated with or endorsed by that game's creators or rights holders.
 
-A development base and playable rebuild of Blast Chamber, built from the files in the supplied archive. Version **1.0.0** (see `VERSION`).
-
-- `docs/CONTEXT.md`: **start here.** What the original files prove, what they don't, and every assumption the project makes.
-- `game/`: **the full release build.** HTML5 Canvas + vanilla JS, zero build step. Open `game/index.html` in a browser, or serve the folder (`python3 -m http.server`).
-- `prototype/index.html`: the original minimal 2D prototype the full version grew from. Kept for reference.
-- `reference/screens/`: the three mode help screens as PNG (originals in `reference/original/`).
-- `reference/help-txt-utf8.txt`: the original `HELP.TXT`, readable.
-- `reference/original/`: every supplied file, unmodified. `reference/MANIFEST.txt` has sizes and hashes.
-- `reference/generated-docs/`: machine-written summaries, kept for completeness. They contain errors; see CONTEXT.md section 6.
-- `tests/`: automated test suites (see below).
+**Play it:** https://ticking-crystal-arena.vercel.app
 
 ## The game
 
@@ -53,14 +44,14 @@ All bindings are rebindable in **Settings → Keyboard bindings**.
 Zero build. Either:
 
 ```sh
-open blast-chamber/game/index.html          # macOS, works from file://
-python3 -m http.server -d blast-chamber/game 8080   # or serve it
+open ticking-crystal-arena/game/index.html          # macOS, works from file://
+python3 -m http.server -d ticking-crystal-arena/game 8080   # or serve it
 ```
 
 ## Tests
 
 ```sh
-cd blast-chamber/tests
+cd ticking-crystal-arena/tests
 npm install
 node headless.mjs   # 16 simulation tests, no browser needed
 node e2e.mjs        # 17 Playwright tests: UI flows, all modes, edge cases
@@ -85,16 +76,6 @@ Plain scripts loaded in order (no modules, so `file://` works):
 | `js/main.js` | Boot, screen state machine, rAF loop, event→audio/fx routing, debug API |
 
 The simulation (`sim.js` + `modes.js` + `ai.js`) has no DOM dependencies, which is what makes the headless Node tests possible.
-
-## Overview
-
-Blast Chamber is an Activision arena game for MS-DOS and
-Windows 95. This repository is an unofficial fan rebuild of the
-demo, reconstructed from the three mode help screens and setup
-guide that survive in the archive — a timebomb strapped to your
-body, a chamber you rotate by pushing flashing arrow pads, and a
-glowing crystal that scores in colored goals. The original
-demo's rules are quoted in `docs/CONTEXT.md` and `wiki/`.
 
 ## Getting started / run
 
@@ -129,11 +110,7 @@ a second local player as needed. Controls are listed under
 game/         Release build — HTML5 Canvas + vanilla JS
 game/js/      sim.js, modes.js, ai.js, core.js, render.js,
               ui.js, input.js, audio.js, main.js
-prototype/    Minimal 2D prototype the full version grew from
 tests/        headless.mjs (Node sim tests) + e2e.mjs (Playwright)
-reference/    Original supplied files, manifests, help screens,
-              generated-docs audit copies
-docs/         CONTEXT.md — evidence-tagged project context
 wiki/         Six-page documentation wiki + index.html
 VERSION       1.0.0
 TITLE.txt / DESCRIPTION.txt / TOPICS.txt / LICENSE / TODO.md
@@ -142,44 +119,12 @@ BUILD_COMMANDS.txt
 
 ## Roadmap / known issues
 
-See `TODO.md` and `docs/CONTEXT.md` sections 5–7. Highlights:
-no original exe or game data survives, so camera, chamber shape,
-AI, and tuning are documented assumptions; the generated audit
-docs contain errors (corrected in CONTEXT.md §6); Playwright
-e2e tests need `npm install` inside `tests/`.
-
-## Background / history
-
-Blast Chamber was an Activision arena title for MS-DOS and
-Windows 95 (Pentium 90, 8 MB RAM, VESA SVGA, Sound Blaster 16,
-Miles Sound System, Gravis MultiPort two-player support). The
-retail versions on PlayStation and Saturn supported up to four
-players with a Multitap. This archive preserves the demo's help
-screens, setup guide, and sound-driver list — and this
-repository rebuilds the documented game for the browser. See
-`wiki/01-overview.md` and `wiki/02-source-and-provenance.md`.
+See `TODO.md` and `docs/CONTEXT.md` sections 5–7.
 
 ## Credits
 
-- Fan rebuild, tests, wiki, and documentation: prior
-game-factory session and game-factory contributors.
-- Source research: the supplied `BC/` help screens, `HELP.TXT`,
-  `MSSDRVR.LST`, and audit docs.
-- Original game: Activision (demo). Not affiliated with this
-  project.
-
-## Disclaimer / no affiliation
-
-This is an unofficial fan project created for documentation and
-educational purposes. It is not affiliated with, endorsed by, or
-connected to Activision or its rights holders. All code, art,
-and text in this repository are original works inspired by the
-documented rules of the original demo.
+- Code, art and text in this repository: the project author, with AI assistance.
 
 ## License
 
-MIT — see `LICENSE`. The MIT license applies to the original
-remake code in this repository only; it does not cover or
-relicense any Activision material, none of which is redistributed
-(the `reference/` folder contains only the small supplied text
-and help-screen files from the source archive).
+MIT, see [LICENSE](LICENSE). It covers this project's own code, art and text.
