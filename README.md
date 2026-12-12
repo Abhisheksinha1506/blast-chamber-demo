@@ -1,5 +1,7 @@
 # Blast Chamber
 
+![Concept art: Bomb-strapped runners fight over a glowing crystal inside a rotating steel chamber.](docs/concept-art.svg)
+
 [![CI](https://github.com/Abhisheksinha1506/BlastChambers/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhisheksinha1506/BlastChambers/actions/workflows/ci.yml)
 
 **A timebomb is strapped to your body.** Grab the glowing crystal, rotate the riveted chamber by pushing the flashing arrow pads, and score in a colored goal before the clock runs out — against bots or friends on one keyboard.
